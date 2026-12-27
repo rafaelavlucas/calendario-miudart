@@ -41,10 +41,9 @@ const TEXTOS = {
     resumoAlt: 'Calendário com as cores escolhidas',
     coresLabel: 'Escolhe as cores dos elementos do calendário',
     elementos: {
-      painel: 'Painel e base',
-      letras: 'Dias e meses',
+      painel: 'Painel',
+      base: 'Base',
       grelha: 'Grelha',
-      semana: 'Letras da grelha',
       aneis: 'Anéis de datas especiais',
       hoje: 'Anel de hoje e moldura do mês',
     },
@@ -59,11 +58,9 @@ const TEXTOS = {
       turquesa: 'Turquesa',
     },
     avisos: {
-      letras: 'Os dias e os meses leem-se mal nesta cor de painel.',
-      semana: 'Os dias da semana leem-se mal nesta cor de grelha.',
-      grelha: 'A grelha tem pouco contraste com o painel e a base.',
+      grelha: 'A grelha tem pouco contraste com o painel.',
       aneisGrelha: 'Os anéis têm pouco contraste com a grelha.',
-      aneisPainel: 'Os anéis e a moldura do mês têm pouco contraste com o painel e a base.',
+      aneisPainel: 'Os anéis e a moldura do mês têm pouco contraste com o painel.',
       aneisIguais: 'O anel de hoje e os anéis de datas especiais devem ter cores diferentes.',
     },
     erroFicheiro: 'Para ver o calendário, abre esta página com o Live Server do VS Code.',
@@ -96,10 +93,9 @@ const TEXTOS = {
     resumoAlt: 'Calendar in the selected colours',
     coresLabel: 'Choose the calendar element colours',
     elementos: {
-      painel: 'Panel and base',
-      letras: 'Days and months',
+      painel: 'Panel',
+      base: 'Base',
       grelha: 'Grid',
-      semana: 'Weekday labels',
       aneis: 'Special-date rings',
       hoje: "Today's ring and month frame",
     },
@@ -114,11 +110,9 @@ const TEXTOS = {
       turquesa: 'Turquoise',
     },
     avisos: {
-      letras: 'The days and months are hard to read against this panel colour.',
-      semana: 'The weekdays are hard to read against this grid colour.',
-      grelha: 'The grid has low contrast against the panel and base.',
+      grelha: 'The grid has low contrast against the panel.',
       aneisGrelha: 'The rings have low contrast against the grid.',
-      aneisPainel: 'The rings and month frame have low contrast against the panel and base.',
+      aneisPainel: 'The rings and month frame have low contrast against the panel.',
       aneisIguais: "Today's ring and the special-date rings should have different colours.",
     },
     erroFicheiro: 'To view the calendar, open this page with VS Code Live Server.',
@@ -133,6 +127,8 @@ function lerEndereco() {
   for (const [id, cor] of new URLSearchParams(location.hash.slice(1))) {
     if (Object.hasOwn(ELEMENTOS, id) && Object.hasOwn(CORES, cor)) guardada[id] = cor;
   }
+  // Endereços antigos: a base tinha sempre a cor do painel.
+  if (guardada.painel && !guardada.base) guardada.base = guardada.painel;
   return guardada;
 }
 
@@ -219,11 +215,9 @@ function contraste(corA, corB) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function listarAvisos({ painel, letras, grelha, semana, aneis, hoje }) {
+function listarAvisos({ painel, grelha, aneis, hoje }) {
   const textos = TEXTOS[preferencias.interface].avisos;
   const lista = [];
-  if (contraste(letras, painel) < 3 || (letras === 'preto' && painel === 'cinza')) lista.push(textos.letras);
-  if (contraste(semana, grelha) < 3 || (semana === 'preto' && grelha === 'cinza')) lista.push(textos.semana);
   if (contraste(grelha, painel) < 1.3) lista.push(textos.grelha);
   if (contraste(aneis, grelha) < 1.3 || contraste(hoje, grelha) < 1.3) lista.push(textos.aneisGrelha);
   if (contraste(aneis, painel) < 1.3 || contraste(hoje, painel) < 1.3) lista.push(textos.aneisPainel);
@@ -282,13 +276,14 @@ function aplicarCombinacao(combinacao) {
   atualizar();
 }
 
-// Sorteia até encontrar uma combinação que se leia bem.
+// Sorteia até encontrar uma combinação sem avisos. A base fica da cor do painel ou da grelha.
 function combinacaoAoAcaso() {
   const cores = Object.keys(CORES);
   const sortear = () => cores[Math.floor(Math.random() * cores.length)];
   let c;
   do {
     c = Object.fromEntries(Object.keys(ELEMENTOS).map(id => [id, sortear()]));
+    c.base = Math.random() < 0.5 ? c.painel : c.grelha;
   } while (listarAvisos(c).length > 0);
   return c;
 }

@@ -1,24 +1,29 @@
 // Cores, elementos e combinações. É aqui que se muda o que a pessoa pode escolher.
 
-// Filamentos disponíveis. Se mudares a quantidade, acerta o repeat(8, 1fr) de .cores no CSS.
+// Filamentos disponíveis. Se mudares a quantidade, acerta o repeat(7, 1fr) de .cores no CSS.
+// texto: cor das letras impressas por cima desta cor ('branco' ou 'preto').
 const CORES = {
-  branco:   { nome: 'Branco',   hex: '#ffffff' },
-  preto:    { nome: 'Preto',    hex: '#1d1e20' },
-  cinza:    { nome: 'Cinza',    hex: '#8b8f92' },
-  cyan:     { nome: 'Azul Ciano', hex: '#00a0dd' },
-  vermelho: { nome: 'Vermelho', hex: '#d92b1c' },
-  amarelo:  { nome: 'Amarelo',  hex: '#f6cf1f' },
-  alperce:  { nome: 'Alperce',  hex: '#f7ab78' },
-  turquesa: { nome: 'Turquesa', hex: '#12b3ab' },
+  branco:   { nome: 'Branco',     hex: '#ffffff', texto: 'preto' },
+  bege:     { nome: 'Bege',       hex: '#f7e6de', texto: 'preto' },
+  cinza:    { nome: 'Cinza',      hex: '#8e9089', texto: 'branco' },
+  preto:    { nome: 'Preto',      hex: '#1d1e20', texto: 'branco' },
+  roxo:     { nome: 'Roxo',       hex: '#5e43b7', texto: 'branco' },
+  cyan:     { nome: 'Azul Ciano', hex: '#0086d6', texto: 'branco' },
+  turquesa: { nome: 'Turquesa',   hex: '#00b1b7', texto: 'preto' },
+  verdeEscuro: { nome: 'Verde Escuro', hex: '#1e5b3a', texto: 'branco' },
+  verde:       { nome: 'Verde',        hex: '#00ae42', texto: 'branco' },
+  verdeAlface: { nome: 'Verde Alface', hex: '#becf00', texto: 'preto' },
+  amarelo:  { nome: 'Amarelo',    hex: '#fec600', texto: 'preto' },
+  laranja:  { nome: 'Laranja',    hex: '#ff6a13', texto: 'branco' },
+  vermelho: { nome: 'Vermelho',   hex: '#c12e1f', texto: 'branco' },
 };
 
-// Partes do calendário. Podes mudar os nomes, mas não a ordem nem a quantidade:
-// correspondem às camadas guardadas nas imagens.
+// Partes do calendário que a pessoa pode escolher, pela ordem em que aparecem na página.
+// Os textos (dias, meses e dias da semana) não estão aqui: a cor deles é automática.
 const ELEMENTOS = {
-  painel: 'Painel e base',
-  letras: 'Dias e meses',
+  painel: 'Painel',
+  base:   'Base',
   grelha: 'Grelha',
-  semana: 'Letras da grelha',
   aneis:  'Anéis de datas especiais',
   hoje:   'Anel de hoje e moldura do mês',
 };
@@ -27,18 +32,26 @@ const ELEMENTOS = {
 const COMBINACOES = {
   claro: {
     painel: 'branco',
-    letras: 'preto',
+    base: 'cinza',
     grelha: 'cinza',
-    semana: 'branco',
     aneis: 'preto',
     hoje: 'vermelho',
   },
   escuro: {
     painel: 'preto',
-    letras: 'branco',
+    base: 'preto',
     grelha: 'cinza',
-    semana: 'branco',
     aneis: 'branco',
     hoje: 'vermelho',
   },
 };
+
+// Junta à escolha a cor dos textos: os dias e os meses dependem do painel,
+// os dias da semana dependem da grelha.
+function juntarTextos(escolha) {
+  return {
+    ...escolha,
+    letras: CORES[escolha.painel].texto,
+    semana: CORES[escolha.grelha].texto,
+  };
+}

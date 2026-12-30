@@ -16,6 +16,7 @@ let ultimoDesenho = 0;
 const TEXTOS = {
   pt: {
     titulo: 'Cores do calendário',
+    nomeSite: 'Calendário Perpétuo Miudart',
     marcaTitulo: 'Calendário Perpétuo',
     idiomaLabel: 'Idioma',
     vista: 'Vista',
@@ -41,10 +42,9 @@ const TEXTOS = {
     resumoAlt: 'Calendário com as cores escolhidas',
     coresLabel: 'Escolhe as cores dos elementos do calendário',
     elementos: {
-      painel: 'Painel e base',
-      letras: 'Dias e meses',
+      painel: 'Painel',
+      base: 'Base',
       grelha: 'Grelha',
-      semana: 'Letras da grelha',
       aneis: 'Anéis de datas especiais',
       hoje: 'Anel de hoje e moldura do mês',
     },
@@ -55,15 +55,18 @@ const TEXTOS = {
       cyan: 'Azul Ciano',
       vermelho: 'Vermelho',
       amarelo: 'Amarelo',
-      alperce: 'Alperce',
       turquesa: 'Turquesa',
+      roxo: 'Roxo',
+      bege: 'Bege',
+      laranja: 'Laranja',
+      verdeEscuro: 'Verde Escuro',
+      verde: 'Verde',
+      verdeAlface: 'Verde Alface',
     },
     avisos: {
-      letras: 'Os dias e os meses leem-se mal nesta cor de painel.',
-      semana: 'Os dias da semana leem-se mal nesta cor de grelha.',
-      grelha: 'A grelha tem pouco contraste com o painel e a base.',
+      grelha: 'A grelha tem pouco contraste com o painel.',
       aneisGrelha: 'Os anéis têm pouco contraste com a grelha.',
-      aneisPainel: 'Os anéis e a moldura do mês têm pouco contraste com o painel e a base.',
+      aneisPainel: 'Os anéis e a moldura do mês têm pouco contraste com o painel.',
       aneisIguais: 'O anel de hoje e os anéis de datas especiais devem ter cores diferentes.',
     },
     erroFicheiro: 'Para ver o calendário, abre esta página com o Live Server do VS Code.',
@@ -71,6 +74,7 @@ const TEXTOS = {
   },
   en: {
     titulo: 'Calendar colours',
+    nomeSite: 'Miudart Perpetual Calendar',
     marcaTitulo: 'Perpetual Calendar',
     idiomaLabel: 'Language',
     vista: 'View',
@@ -96,10 +100,9 @@ const TEXTOS = {
     resumoAlt: 'Calendar in the selected colours',
     coresLabel: 'Choose the calendar element colours',
     elementos: {
-      painel: 'Panel and base',
-      letras: 'Days and months',
+      painel: 'Panel',
+      base: 'Base',
       grelha: 'Grid',
-      semana: 'Weekday labels',
       aneis: 'Special-date rings',
       hoje: "Today's ring and month frame",
     },
@@ -110,15 +113,18 @@ const TEXTOS = {
       cyan: 'Cyan',
       vermelho: 'Red',
       amarelo: 'Yellow',
-      alperce: 'Apricot',
       turquesa: 'Turquoise',
+      roxo: 'Purple',
+      bege: 'Beige',
+      laranja: 'Orange',
+      verdeEscuro: 'Dark green',
+      verde: 'Green',
+      verdeAlface: 'Lime green',
     },
     avisos: {
-      letras: 'The days and months are hard to read against this panel colour.',
-      semana: 'The weekdays are hard to read against this grid colour.',
-      grelha: 'The grid has low contrast against the panel and base.',
+      grelha: 'The grid has low contrast against the panel.',
       aneisGrelha: 'The rings have low contrast against the grid.',
-      aneisPainel: 'The rings and month frame have low contrast against the panel and base.',
+      aneisPainel: 'The rings and month frame have low contrast against the panel.',
       aneisIguais: "Today's ring and the special-date rings should have different colours.",
     },
     erroFicheiro: 'To view the calendar, open this page with VS Code Live Server.',
@@ -133,6 +139,8 @@ function lerEndereco() {
   for (const [id, cor] of new URLSearchParams(location.hash.slice(1))) {
     if (Object.hasOwn(ELEMENTOS, id) && Object.hasOwn(CORES, cor)) guardada[id] = cor;
   }
+  // Endereços antigos: a base tinha sempre a cor do painel.
+  if (guardada.painel && !guardada.base) guardada.base = guardada.painel;
   return guardada;
 }
 
@@ -172,8 +180,8 @@ function criarOpcoes() {
 function aplicarIdioma() {
   const textos = TEXTOS[preferencias.interface];
   document.documentElement.lang = preferencias.interface === 'en' ? 'en' : 'pt-PT';
-  document.title = textos.titulo;
-  porId('marca-subtitulo').textContent = textos.marcaTitulo;
+  document.title = textos.nomeSite;
+  porId('marca-nome').textContent = textos.marcaTitulo;
   porId('idioma-interface-label').textContent = textos.idiomaLabel;
   porId('idioma-interface').value = preferencias.interface;
   document.querySelector('.vista-botoes').setAttribute('aria-label', textos.vista);
@@ -219,14 +227,31 @@ function contraste(corA, corB) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function listarAvisos({ painel, letras, grelha, semana, aneis, hoje }) {
+// Componentes a e b do OKLab: o tom da cor, sem contar com o brilho.
+function tom(cor) {
+  const [r, g, b] = hexParaLinear(CORES[cor].hex);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+// Duas cores só não se destacam se forem parecidas no brilho e também no tom.
+function confundemSe(corA, corB) {
+  const [a1, b1] = tom(corA);
+  const [a2, b2] = tom(corB);
+  return contraste(corA, corB) < 1.3 && Math.hypot(a1 - a2, b1 - b2) < 0.22;
+}
+
+function listarAvisos({ painel, grelha, aneis, hoje }) {
   const textos = TEXTOS[preferencias.interface].avisos;
   const lista = [];
-  if (contraste(letras, painel) < 3 || (letras === 'preto' && painel === 'cinza')) lista.push(textos.letras);
-  if (contraste(semana, grelha) < 3 || (semana === 'preto' && grelha === 'cinza')) lista.push(textos.semana);
-  if (contraste(grelha, painel) < 1.3) lista.push(textos.grelha);
-  if (contraste(aneis, grelha) < 1.3 || contraste(hoje, grelha) < 1.3) lista.push(textos.aneisGrelha);
-  if (contraste(aneis, painel) < 1.3 || contraste(hoje, painel) < 1.3) lista.push(textos.aneisPainel);
+  if (confundemSe(grelha, painel)) lista.push(textos.grelha);
+  if (confundemSe(aneis, grelha) || confundemSe(hoje, grelha)) lista.push(textos.aneisGrelha);
+  if (confundemSe(aneis, painel) || confundemSe(hoje, painel)) lista.push(textos.aneisPainel);
   if (aneis === hoje) lista.push(textos.aneisIguais);
   return lista;
 }
@@ -282,13 +307,14 @@ function aplicarCombinacao(combinacao) {
   atualizar();
 }
 
-// Sorteia até encontrar uma combinação que se leia bem.
+// Sorteia até encontrar uma combinação sem avisos. A base fica da cor do painel ou da grelha.
 function combinacaoAoAcaso() {
   const cores = Object.keys(CORES);
   const sortear = () => cores[Math.floor(Math.random() * cores.length)];
   let c;
   do {
     c = Object.fromEntries(Object.keys(ELEMENTOS).map(id => [id, sortear()]));
+    c.base = Math.random() < 0.5 ? c.painel : c.grelha;
   } while (listarAvisos(c).length > 0);
   return c;
 }

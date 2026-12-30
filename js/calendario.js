@@ -1,13 +1,19 @@
 // Desenha o calendário com as cores escolhidas.
 //
-// Cada imagem tem 7 camadas em tons de cinza, empilhadas na vertical:
-// primeiro o fundo e depois a luz que cada elemento recebe, pela ordem de ELEMENTOS.
+// Cada imagem tem 8 camadas em tons de cinza, empilhadas na vertical:
+// primeiro o fundo e depois a luz que cada parte recebe, pela ordem de PARTES.
 // A cor final de cada ponto é: fundo + soma de (cor do elemento x luz do elemento).
 
 const LARGURA = 1400;
 const ALTURA = 1120;
 const PONTOS = LARGURA * ALTURA;
-const CAMADAS = 1 + Object.keys(ELEMENTOS).length;
+
+// Ordem das camadas guardadas nas imagens: não mudar.
+const PARTES = ['painel', 'letras', 'grelha', 'semana', 'aneis', 'hoje', 'base'];
+const CAMADAS = 1 + PARTES.length;
+
+// Aumenta este número quando trocares as imagens, para o browser não usar as antigas.
+const VERSAO_IMAGENS = 2;
 
 // As contas fazem-se em luz linear; estas tabelas convertem de e para sRGB.
 const paraLinear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -38,7 +44,7 @@ const vistasCarregadas = {};
 function carregarVista(vista, idioma, semana) {
   const chave = `${idioma}-${semana}-${vista}`;
   if (!vistasCarregadas[chave]) {
-    vistasCarregadas[chave] = lerCamadas(`imagens/camadas/${idioma}-${semana}/${vista}.webp`);
+    vistasCarregadas[chave] = lerCamadas(`imagens/camadas/${idioma}-${semana}/${vista}.webp?v=${VERSAO_IMAGENS}`);
   }
   return vistasCarregadas[chave];
 }
@@ -64,12 +70,13 @@ async function lerCamadas(caminho) {
   return camadas;
 }
 
-// Pinta as camadas num canvas. escolha = { painel: 'branco', letras: 'preto', ... }
+// Pinta as camadas num canvas. escolha = { painel: 'branco', base: 'cinza', ... }
 function pintar(camadas, canvas, escolha) {
   const contexto = canvas.getContext('2d');
   const resultado = contexto.createImageData(LARGURA, ALTURA);
   const saida = resultado.data;
-  const cores = Object.keys(ELEMENTOS).map(id => hexParaLinear(CORES[escolha[id]].hex));
+  const coresPartes = juntarTextos(escolha);
+  const cores = PARTES.map(parte => hexParaLinear(CORES[coresPartes[parte]].hex));
   const converter = v => TABELA_SRGB[Math.min(PRECISAO, (v * PRECISAO + 0.5) | 0)];
 
   for (let i = 0; i < PONTOS; i++) {

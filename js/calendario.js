@@ -13,7 +13,7 @@ const PARTES = ['painel', 'letras', 'grelha', 'semana', 'aneis', 'hoje', 'base']
 const CAMADAS = 1 + PARTES.length;
 
 // Aumenta este número quando trocares as imagens, para o browser não usar as antigas.
-const VERSAO_IMAGENS = 3;
+const VERSAO_IMAGENS = 4;
 
 // As contas fazem-se em luz linear; estas tabelas convertem de e para sRGB.
 const paraLinear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);

@@ -226,9 +226,9 @@ legend output {
 
 .cores {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  max-width: 380px;
+  max-width: 330px;
 }
 
 /* --cor é definida em cada círculo pelo JavaScript */

@@ -1,16 +1,21 @@
 // Cores, elementos e combinações. É aqui que se muda o que a pessoa pode escolher.
 
-// Filamentos disponíveis. Se mudares a quantidade, acerta o repeat(8, 1fr) de .cores no CSS.
+// Filamentos disponíveis. Se mudares a quantidade, acerta o repeat(7, 1fr) de .cores no CSS.
 // texto: cor das letras impressas por cima desta cor ('branco' ou 'preto').
 const CORES = {
   branco:   { nome: 'Branco',     hex: '#ffffff', texto: 'preto' },
+  bege:     { nome: 'Bege',       hex: '#f7e6de', texto: 'preto' },
+  cinza:    { nome: 'Cinza',      hex: '#8e9089', texto: 'branco' },
   preto:    { nome: 'Preto',      hex: '#1d1e20', texto: 'branco' },
-  cinza:    { nome: 'Cinza',      hex: '#8b8f92', texto: 'branco' },
-  cyan:     { nome: 'Azul Ciano', hex: '#00a0dd', texto: 'preto' },
-  vermelho: { nome: 'Vermelho',   hex: '#d92b1c', texto: 'branco' },
-  amarelo:  { nome: 'Amarelo',    hex: '#f6cf1f', texto: 'preto' },
-  alperce:  { nome: 'Alperce',    hex: '#f7ab78', texto: 'preto' },
+  roxo:     { nome: 'Roxo',       hex: '#5e43b7', texto: 'branco' },
+  cyan:     { nome: 'Azul Ciano', hex: '#0086d6', texto: 'branco' },
   turquesa: { nome: 'Turquesa',   hex: '#00b1b7', texto: 'preto' },
+  verdeEscuro: { nome: 'Verde Escuro', hex: '#1e5b3a', texto: 'branco' },
+  verde:       { nome: 'Verde',        hex: '#00ae42', texto: 'branco' },
+  verdeAlface: { nome: 'Verde Alface', hex: '#becf00', texto: 'preto' },
+  amarelo:  { nome: 'Amarelo',    hex: '#fec600', texto: 'preto' },
+  laranja:  { nome: 'Laranja',    hex: '#ff6a13', texto: 'branco' },
+  vermelho: { nome: 'Vermelho',   hex: '#c12e1f', texto: 'branco' },
 };
 
 // Partes do calendário que a pessoa pode escolher, pela ordem em que aparecem na página.

@@ -62,6 +62,7 @@ const TEXTOS = {
       verdeEscuro: 'Verde Escuro',
       verde: 'Verde',
       verdeAlface: 'Verde Alface',
+      rosaChoque: 'Rosa Choque',
     },
     avisos: {
       grelha: 'A grelha tem pouco contraste com o painel.',
@@ -120,6 +121,7 @@ const TEXTOS = {
       verdeEscuro: 'Dark green',
       verde: 'Green',
       verdeAlface: 'Lime green',
+      rosaChoque: 'Hot pink',
     },
     avisos: {
       grelha: 'The grid has low contrast against the panel.',

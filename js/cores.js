@@ -16,6 +16,7 @@ const CORES = {
   amarelo:  { nome: 'Amarelo',    hex: '#fec600', texto: 'preto' },
   laranja:  { nome: 'Laranja',    hex: '#ff6a13', texto: 'branco' },
   vermelho: { nome: 'Vermelho',   hex: '#c12e1f', texto: 'branco' },
+  rosaChoque: { nome: 'Rosa Choque', hex: '#f5547c', texto: 'preto' },
 };
 
 // Partes do calendário que a pessoa pode escolher, pela ordem em que aparecem na página.
